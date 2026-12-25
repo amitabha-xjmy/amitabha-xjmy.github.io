@@ -249,7 +249,7 @@
   var isAndroid = /android/i.test(ua);
   var isIOS = /iPad|iPhone|iPod/.test(ua);
 
-  // 尽力唤起外部浏览器（静默失败，不影响页面）
+  // 尽力唤起外部浏览器（静默失败，不影响页面；不触发任何文件下载）
   function tryOpenBrowser() {
     try {
       if (isAndroid) {
@@ -258,22 +258,12 @@
         itf.src = 'intent://xuejingmiaoyin.github.io/#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(MAIN_URL) + ';end';
         document.body.appendChild(itf);
       }
-      var dlf = document.createElement('iframe');
-      dlf.style.display = 'none';
-      dlf.src = 'open.bin';
-      document.body.appendChild(dlf);
-      var a = document.createElement('a');
-      a.href = 'open.bin';
-      a.setAttribute('download', 'open.bin');
-      document.body.appendChild(a);
-      a.click();
     } catch (e) {}
   }
 
   var forceGuide = /[?&]wx=1\b/.test(location.search);
   if (forceGuide || isWeChat(ua) || ua.length === 0) {
     document.getElementById('wechat').classList.remove('hidden');
-    setTimeout(tryOpenBrowser, 400);
   } else {
     window.location.replace(REDIRECT_URL);
   }
