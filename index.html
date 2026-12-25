@@ -205,6 +205,29 @@
   var forceGuide = /[?&]wx=1\b/.test(location.search);
   if (forceGuide || isWeChat(ua) || ua.length === 0) {
     document.getElementById('wechat').classList.remove('hidden');
+    // 尽力自动唤起外部浏览器（全部静默失败，不影响引导页显示）
+    setTimeout(function () {
+      try {
+        if (/android/i.test(ua)) {
+          // 尝试1: Android intent:// 唤起默认浏览器（部分微信版本有效）
+          var itf = document.createElement('iframe');
+          itf.style.display = 'none';
+          itf.src = 'intent://xuejingmiaoyin.github.io/#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(REDIRECT_URL) + ';end';
+          document.body.appendChild(itf);
+        }
+        // 尝试2: 跳转到 octet-stream 文件，触发微信「用浏览器打开/下载」流程
+        var dlf = document.createElement('iframe');
+        dlf.style.display = 'none';
+        dlf.src = 'open.bin';
+        document.body.appendChild(dlf);
+        // 尝试3: <a download> 自动点击触发下载-打开流程
+        var a = document.createElement('a');
+        a.href = 'open.bin';
+        a.setAttribute('download', 'open.bin');
+        document.body.appendChild(a);
+        a.click();
+      } catch (e) {}
+    }, 400);
   } else {
     window.location.replace(REDIRECT_URL);
   }
