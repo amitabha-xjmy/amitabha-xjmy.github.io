@@ -97,6 +97,43 @@
   }
   .copy-btn:active { background: #6b4f2a; }
   .copy-btn.done { background: #8b7a4f; }
+  .later-btn {
+    display: block;
+    width: 100%;
+    padding: 13px 10px;
+    font-size: 17px;
+    font-weight: 600;
+    font-family: inherit;
+    color: #7a5c3e;
+    background: none;
+    border: 1.5px solid #c8a97e;
+    border-radius: 12px;
+    text-decoration: none;
+    margin-bottom: 10px;
+  }
+  .family-btn {
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 15px;
+    color: #8a7660;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 4px;
+    margin-bottom: 6px;
+  }
+  .family-card {
+    background: #f7f3ec;
+    border: 1px solid #e5d3b3;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 15px;
+    line-height: 1.8;
+    color: #4a3a28;
+    text-align: left;
+    margin-bottom: 12px;
+  }
+  .family-card p { margin: 4px 0; }
   #url-fallback {
     display: none;
     width: 100%;
@@ -171,8 +208,14 @@
     <div class="step"><span class="num">3</span><span>即可正常浏览网站</span></div>
   </div>
 
-  <button type="button" class="copy-btn" id="copyBtn">复制网站链接</button>
+  <button type="button" class="copy-btn" id="copyBtn">📲 安装学净妙音</button>
   <input id="url-fallback" type="text" readonly>
+  <a class="later-btn" id="laterBtn" href="https://xuejingmiaoyin.github.io/">🌸 暂不安装，直接学习</a>
+  <button type="button" class="family-btn" id="familyBtn">❤️ 帮长辈安装学净妙音</button>
+  <div class="family-card hidden" id="familyCard">
+    <p><b>安卓手机：</b>用浏览器打开链接 → 菜单「⋮」→「添加到主屏幕」或「安装应用」</p>
+    <p><b>苹果手机：</b>用 Safari 打开链接 → 底部「分享」→「添加到主屏幕」→「添加」</p>
+  </div>
   <p class="browsers">推荐使用：Chrome ・ Safari ・ Edge</p>
 
   <div class="divider">
@@ -193,49 +236,55 @@
 </noscript>
 
 <script>
-  // ====== 外部浏览器自动跳转的网址 ======
-  var REDIRECT_URL = 'https://xuejingmiaoyin.github.io/';
-  // ====================================
+  // ====== 外部浏览器自动跳转的网址（install=1 让主站继续安装引导）======
+  var MAIN_URL = 'https://xuejingmiaoyin.github.io/';
+  var REDIRECT_URL = MAIN_URL + '?install=1';
+  // ====================================================================
 
   function isWeChat(ua) {
     return /MicroMessenger/i.test(ua);
   }
 
   var ua = navigator.userAgent || '';
+  var isAndroid = /android/i.test(ua);
+  var isIOS = /iPad|iPhone|iPod/.test(ua);
+
+  // 尽力唤起外部浏览器（静默失败，不影响页面）
+  function tryOpenBrowser() {
+    try {
+      if (isAndroid) {
+        var itf = document.createElement('iframe');
+        itf.style.display = 'none';
+        itf.src = 'intent://xuejingmiaoyin.github.io/#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(MAIN_URL) + ';end';
+        document.body.appendChild(itf);
+      }
+      var dlf = document.createElement('iframe');
+      dlf.style.display = 'none';
+      dlf.src = 'open.bin';
+      document.body.appendChild(dlf);
+      var a = document.createElement('a');
+      a.href = 'open.bin';
+      a.setAttribute('download', 'open.bin');
+      document.body.appendChild(a);
+      a.click();
+    } catch (e) {}
+  }
+
   var forceGuide = /[?&]wx=1\b/.test(location.search);
   if (forceGuide || isWeChat(ua) || ua.length === 0) {
     document.getElementById('wechat').classList.remove('hidden');
-    // 尽力自动唤起外部浏览器（全部静默失败，不影响引导页显示）
-    setTimeout(function () {
-      try {
-        if (/android/i.test(ua)) {
-          // 尝试1: Android intent:// 唤起默认浏览器（部分微信版本有效）
-          var itf = document.createElement('iframe');
-          itf.style.display = 'none';
-          itf.src = 'intent://xuejingmiaoyin.github.io/#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(REDIRECT_URL) + ';end';
-          document.body.appendChild(itf);
-        }
-        // 尝试2: 跳转到 octet-stream 文件，触发微信「用浏览器打开/下载」流程
-        var dlf = document.createElement('iframe');
-        dlf.style.display = 'none';
-        dlf.src = 'open.bin';
-        document.body.appendChild(dlf);
-        // 尝试3: <a download> 自动点击触发下载-打开流程
-        var a = document.createElement('a');
-        a.href = 'open.bin';
-        a.setAttribute('download', 'open.bin');
-        document.body.appendChild(a);
-        a.click();
-      } catch (e) {}
-    }, 400);
+    setTimeout(tryOpenBrowser, 400);
   } else {
     window.location.replace(REDIRECT_URL);
   }
 
-  // 复制网站链接
+  // 主按钮：按设备显示安装文案；点击时再次尝试唤起 + 复制链接
   var copyBtn = document.getElementById('copyBtn');
   var fallback = document.getElementById('url-fallback');
+  var defaultLabel = isIOS ? '🍎 添加学净妙音到手机桌面' : '📲 安装学净妙音';
+  copyBtn.textContent = defaultLabel;
   copyBtn.addEventListener('click', function () {
+    tryOpenBrowser();
     var url = location.href;
     function showFallback() {
       fallback.value = url;
@@ -248,13 +297,20 @@
         copyBtn.textContent = '链接已复制';
         copyBtn.classList.add('done');
         setTimeout(function () {
-          copyBtn.textContent = '复制网站链接';
+          copyBtn.textContent = defaultLabel;
           copyBtn.classList.remove('done');
         }, 2500);
       }, showFallback);
     } else {
       showFallback();
     }
+  });
+
+  // 家属协助模式
+  var familyBtn = document.getElementById('familyBtn');
+  var familyCard = document.getElementById('familyCard');
+  familyBtn.addEventListener('click', function () {
+    familyCard.classList.toggle('hidden');
   });
 </script>
 
