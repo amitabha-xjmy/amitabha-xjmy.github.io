@@ -4,9 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>学净妙音</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=15">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=15">
 <meta name="theme-color" content="#7A5C3E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="学净妙音">
+<script>
+  // 注册 SW：让本页也可触发 PWA 安装（与主站共用同一 worker）
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  }
+</script>
 <script>
   // 微信内打开 → 显示指引；外部浏览器 → 跳转至主站引导页（?wx=1 可预览微信视图）
   var _wx = /MicroMessenger/i.test(navigator.userAgent || '') || /[?&]wx=1/.test(location.search);
